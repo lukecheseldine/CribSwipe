@@ -20,14 +20,25 @@ The database lands at `data-collector/listings.db` (gitignored).
    ones just get their `last_seen` bumped.
 3. **Detail fetch (expensive, incremental):** only new/changed listings get
    their posting page fetched — full attributes (beds/baths/sqft, address,
-   lat/lng, body) plus up to 25 photo URLs. This keeps runs fast and polite,
-   and it's exactly the shape the future cron job wants.
+   lat/lng, body) plus up to 25 photo URLs. This keeps runs fast and polite.
+4. **Removal:** after a full sweep, any listing that was not on the search
+   page is deleted, and so are its photos. That is the only way a listing
+   leaves the database. A saved shortlist copy is a separate record and is
+   left alone. `--limit` skips removal, and so does a search that comes back
+   empty, so a failed or partial fetch cannot wipe the database.
 
 ```
-python data-collector/main.py --limit 10      # smoke test: 10 listings
+python data-collector/main.py --limit 10      # smoke test: 10 listings, nothing deleted
 python data-collector/main.py --no-details    # search-level fields only
 python data-collector/main.py --db /tmp/x.db  # custom database path
+python data-collector/main.py --every 60      # full sweep, then again each hour
 ```
+
+`--every` stays running in the foreground. One sweep per hour is enough for
+new Craigslist posts to show up on the site and for taken-down posts to
+disappear, without requesting more often than the collector's one-request-
+per-second pace. The API reads the database on each request, so the next
+page load sees whatever the last sweep wrote.
 
 ## Schema
 

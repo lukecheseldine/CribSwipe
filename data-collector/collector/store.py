@@ -11,8 +11,9 @@ Schema notes
   near-duplicate matcher that collapses those is still TODO (see README).
 * `content_hash` covers the cheap search-level fields (title/price/city).
   A hash change means "worth re-fetching the detail page".
-* `first_seen` / `last_seen` let a future cron distinguish active
-  listings from ones that disappeared off Craigslist.
+* `first_seen` / `last_seen` mark whether a posting is still on the
+  search page. A full sweep deletes rows whose `last_seen` was not
+  bumped, which is how listings leave the site.
 * `canonical_id` points a repost at the original listing. Craigslist
   issues a fresh posting id on every repost, so the same unit would
   otherwise look like N listings; matcher.py links them and the swipe
@@ -136,6 +137,24 @@ def save_detail(conn: sqlite3.Connection, listing_id: str, data: dict) -> None:
         "INSERT INTO photos (listing_id, position, url) VALUES (?, ?, ?)",
         [(listing_id, i, url) for i, url in enumerate(data.get("photos") or [])],
     )
+
+
+def drop_stale(conn: sqlite3.Connection, seen_before: str) -> int:
+    """Delete listings that were absent from a completed search sweep.
+
+    `seen_before` is the SQLite timestamp captured before that sweep bumped
+    `last_seen`. Photos follow the listing. A repost that is still live is
+    detached from a canonical row that is about to disappear, so the live
+    posting can take its place on the deck.
+    """
+    conn.execute(
+        """UPDATE listings
+           SET canonical_id = NULL
+           WHERE canonical_id IN (SELECT id FROM listings WHERE last_seen < ?)""",
+        (seen_before,),
+    )
+    removed = conn.execute("DELETE FROM listings WHERE last_seen < ?", (seen_before,))
+    return removed.rowcount
 
 
 def stats(conn: sqlite3.Connection) -> dict:
