@@ -9,11 +9,13 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from .. import config
 from . import repository
 from .identifiers import normalize_email, normalize_phone, parse_identifier
+from .providers import ProviderError, verify
 from .schemas import (
     AccountResponse,
     AuthRequest,
     FiltersPayload,
     ProfilePayload,
+    ProviderAuthRequest,
     ShortlistPayload,
     SignupRequest,
 )
@@ -160,6 +162,45 @@ def login(body: AuthRequest, conn: AppDb, response: Response) -> AccountResponse
             detail="Email, mobile number, or password is incorrect.",
         )
     return _open(conn, response, user["id"])
+
+
+@router.post("/api/auth/provider", response_model=AccountResponse)
+def provider_auth(body: ProviderAuthRequest, conn: AppDb, response: Response) -> AccountResponse:
+    client_id = config.GOOGLE_CLIENT_ID if body.provider == "google" else config.APPLE_CLIENT_ID
+    if not client_id:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="This isn’t connected yet.")
+    try:
+        identity = verify(body.provider, body.id_token, client_id)
+    except ProviderError as error:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(error)) from error
+
+    user = repository.user_for_identity(conn, body.provider, identity.subject)
+    if user is None and identity.email is not None:
+        user = repository.find_user(conn, email=identity.email, phone=None)
+        if user is not None:
+            repository.remember_identity(conn, body.provider, identity.subject, user["id"])
+    if user is not None:
+        return _open(conn, response, user["id"])
+    if identity.email is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Apple did not share an email.",
+        )
+    user_id = repository.create_provider_user(
+        conn,
+        name=_provider_name(body.name, identity.name, identity.email),
+        email=identity.email,
+    )
+    repository.remember_identity(conn, body.provider, identity.subject, user_id)
+    return _open(conn, response, user_id)
+
+
+def _provider_name(given: str, token_name: str, email: str) -> str:
+    for candidate in (given, token_name):
+        cleaned = " ".join(_NAME.findall(candidate))
+        if cleaned:
+            return cleaned
+    return email.split("@", 1)[0]
 
 
 @router.post("/api/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

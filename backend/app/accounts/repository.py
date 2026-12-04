@@ -23,6 +23,12 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS auth_identities (
+    provider TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (provider, subject)
+);
 CREATE TABLE IF NOT EXISTS shortlist (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     listing_id TEXT NOT NULL,
@@ -63,6 +69,32 @@ def create_user(
         ),
     )
     return user_id
+
+
+def create_provider_user(
+    conn: sqlite3.Connection,
+    *,
+    name: str,
+    email: str,
+) -> str:
+    # The password is random so this account can only be opened by its provider.
+    return create_user(conn, name=name, email=email, phone=None, password=uuid.uuid4().hex)
+
+
+def user_for_identity(conn: sqlite3.Connection, provider: str, subject: str) -> sqlite3.Row | None:
+    return conn.execute(
+        """SELECT users.* FROM auth_identities
+           JOIN users ON users.id = auth_identities.user_id
+           WHERE auth_identities.provider = ? AND auth_identities.subject = ?""",
+        (provider, subject),
+    ).fetchone()
+
+
+def remember_identity(conn: sqlite3.Connection, provider: str, subject: str, user_id: str) -> None:
+    conn.execute(
+        "INSERT INTO auth_identities (provider, subject, user_id) VALUES (?, ?, ?)",
+        (provider, subject, user_id),
+    )
 
 
 def find_user(conn: sqlite3.Connection, *, email: str | None, phone: str | None) -> sqlite3.Row | None:

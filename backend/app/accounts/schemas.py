@@ -1,5 +1,5 @@
 """Account payloads. Filter fields use the web's names so a saved search round-trips."""
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -11,6 +11,12 @@ class AuthRequest(BaseModel):
 
 class SignupRequest(AuthRequest):
     name: str
+
+
+class ProviderAuthRequest(BaseModel):
+    provider: Literal["google", "apple"]
+    id_token: str
+    name: str = ""
 
 
 class FiltersPayload(BaseModel):

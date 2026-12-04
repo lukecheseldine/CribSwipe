@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { buttonClasses } from '../../../components/ui/buttonStyles'
+import type { ProviderName } from '../providers'
 import { AppleMark, GoogleMark } from './ProviderMarks'
 
 type ContinueWithProps = {
-  onUnavailable: () => void
+  onProvider: (provider: ProviderName) => void
 }
 
-export function ContinueWith({ onUnavailable }: ContinueWithProps) {
+export function ContinueWith({ onProvider }: ContinueWithProps) {
   return (
     <>
       <div className="flex items-center gap-4 text-xs text-muted">
@@ -15,10 +16,10 @@ export function ContinueWith({ onUnavailable }: ContinueWithProps) {
         <span className="h-px flex-1 bg-line" />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <ProviderButton mark={<AppleMark />} onClick={onUnavailable}>
+        <ProviderButton mark={<AppleMark />} onClick={() => onProvider('apple')}>
           Apple
         </ProviderButton>
-        <ProviderButton mark={<GoogleMark />} onClick={onUnavailable}>
+        <ProviderButton mark={<GoogleMark />} onClick={() => onProvider('google')}>
           Google
         </ProviderButton>
       </div>

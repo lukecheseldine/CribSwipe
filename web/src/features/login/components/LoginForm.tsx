@@ -1,16 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ApiError, login } from '../../../api/account'
+import { ApiError, login, loginWithProvider } from '../../../api/account'
 import { paths } from '../../../app/paths'
 import { buttonClasses } from '../../../components/ui/buttonStyles'
 import { Icon } from '../../../components/ui/Icon'
 import { identifierIcon, isAccountIdentifier } from '../identifier'
+import { requestProviderCredential, type ProviderName } from '../providers'
 import { AuthField } from './AuthField'
 import { ContinueWith } from './ContinueWith'
 import { FormNotice } from './FormNotice'
 import { PasswordField } from './PasswordField'
-
-const unavailable = 'This isn’t connected yet.'
 
 export function LoginForm() {
   const navigate = useNavigate()
@@ -37,6 +36,21 @@ export function LoginForm() {
       navigate(paths.discover)
     } catch (error) {
       setNotice(error instanceof ApiError ? error.message : 'Something went wrong. Try again.')
+    }
+  }
+
+  const chooseProvider = async (provider: ProviderName) => {
+    setNotice(null)
+    try {
+      const credential = await requestProviderCredential(provider)
+      await loginWithProvider(credential)
+      navigate(paths.discover)
+    } catch (error) {
+      const message =
+        error instanceof ApiError || error instanceof Error
+          ? error.message
+          : 'Something went wrong. Try again.'
+      setNotice(message)
     }
   }
 
@@ -85,7 +99,7 @@ export function LoginForm() {
       </button>
       {notice && <FormNotice>{notice}</FormNotice>}
 
-      <ContinueWith onUnavailable={() => setNotice(unavailable)} />
+      <ContinueWith onProvider={(provider) => void chooseProvider(provider)} />
 
       <p className="text-center text-sm text-muted">
         New around here?{' '}

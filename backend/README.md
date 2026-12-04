@@ -32,7 +32,11 @@ The web dev server (`npm run dev` in `web/`) proxies `/api` to this service.
   clients so a saved search does not move when listings change.
 - `GET /api/listings/{id}` — one listing in the same shape, or `404` if the id is unknown.
 - `POST /api/auth/signup` and `POST /api/auth/login` — email or mobile number plus a password.
-  A session cookie is set. Apple, Google, and texted verification codes are not connected.
+  A session cookie is set. Texted verification codes are not connected.
+- `POST /api/auth/provider` — `{ "provider": "google" | "apple", "id_token": "...", "name": "" }`.
+  Creates the account or signs in to the one with that provider identity or email.
+  Returns `503` until `CRIBSWIPE_GOOGLE_CLIENT_ID` or `CRIBSWIPE_APPLE_CLIENT_ID` is set.
+  The web app reads the same ids as `VITE_GOOGLE_CLIENT_ID` and `VITE_APPLE_CLIENT_ID`.
 - `POST /api/auth/logout` — clears the session cookie.
 - `GET /api/account` — the signed-in profile, default filters, and shortlist. `401` when signed out.
 - `PUT /api/account/profile`, `PUT /api/account/filters`, `POST /api/account/shortlist`, and

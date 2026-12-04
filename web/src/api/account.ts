@@ -128,6 +128,18 @@ export function login(input: { identifier: string; password: string }) {
   return send('/api/auth/login', 'POST', input)
 }
 
+export function loginWithProvider(input: {
+  provider: 'google' | 'apple'
+  idToken: string
+  name?: string
+}) {
+  return send('/api/auth/provider', 'POST', {
+    provider: input.provider,
+    id_token: input.idToken,
+    name: input.name ?? '',
+  })
+}
+
 export async function logout() {
   await fetch('/api/auth/logout', { method: 'POST' })
 }

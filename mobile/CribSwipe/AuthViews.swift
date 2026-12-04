@@ -151,9 +151,49 @@ struct LoginView: View {
     }
 }
 
+private enum RegistrationMethod {
+    case email
+    case phone
+}
+
+private struct RegistrationOptions: View {
+    let onEmail: () -> Void
+    let onPhone: () -> Void
+    let onProvider: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            choice("envelope", "Email", action: onEmail)
+            choice("phone", "Mobile number", action: onPhone)
+            choice("apple.logo", "Apple", action: onProvider)
+            choice(nil, "Google", action: onProvider)
+        }
+    }
+
+    private func choice(_ symbol: String?, _ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                if let symbol {
+                    Image(systemName: symbol)
+                } else {
+                    Text("G").font(.system(size: 17, weight: .semibold))
+                }
+                Text(title).font(.system(size: 13, weight: .medium))
+            }
+            .foregroundStyle(Theme.ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(Color.white, in: Capsule())
+            .overlay { Capsule().stroke(Theme.line, lineWidth: 1) }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct SignupView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var method: RegistrationMethod?
     @State private var name = ""
     @State private var identifier = ""
     @State private var password = ""
@@ -173,46 +213,62 @@ struct SignupView: View {
                     .background(Theme.brandSoft, in: Circle())
                 ScreenTitle(
                     title: "A place to begin.",
-                    subtitle: "Create an account. Find a home that feels like you."
+                    subtitle: "Create an account with email, a mobile number, Google, or Apple."
                 )
-                VStack(alignment: .leading, spacing: 16) {
-                    TextEntry(
-                        title: "Full name",
-                        placeholder: "Your first and last name",
-                        text: $name,
-                        textContent: .name
-                    )
-                    TextEntry(
-                        title: "Email or mobile number",
-                        placeholder: "you@example.com",
-                        text: $identifier,
-                        systemImage: "envelope",
-                        keyboard: .emailAddress,
-                        textContent: .username
-                    )
-                    TextEntry(
-                        title: "Password",
-                        placeholder: "Create a password",
-                        text: $password,
-                        systemImage: hidden ? "eye.slash" : "eye",
-                        secure: hidden,
-                        textContent: .newPassword,
-                        onIcon: { hidden.toggle() }
-                    )
-                    Text("Use at least 8 characters, including a number.")
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.muted)
-                    legalLine
-                    if let error {
-                        Text(error)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.pass)
+                if let method {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Button {
+                            self.method = nil
+                            error = nil
+                        } label: {
+                            Label("All registration options", systemImage: "chevron.left")
+                                .font(.system(size: 13, weight: .medium))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.brand)
+                        TextEntry(
+                            title: "Full name",
+                            placeholder: "Your first and last name",
+                            text: $name,
+                            textContent: .name
+                        )
+                        TextEntry(
+                            title: method == .email ? "Email" : "Mobile number",
+                            placeholder: method == .email ? "you@example.com" : "604 555 0134",
+                            text: $identifier,
+                            systemImage: method == .email ? "envelope" : "phone",
+                            keyboard: method == .email ? .emailAddress : .phonePad,
+                            textContent: method == .email ? .emailAddress : .telephoneNumber
+                        )
+                        TextEntry(
+                            title: "Password",
+                            placeholder: "Create a password",
+                            text: $password,
+                            systemImage: hidden ? "eye.slash" : "eye",
+                            secure: hidden,
+                            textContent: .newPassword,
+                            onIcon: { hidden.toggle() }
+                        )
+                        Text("Use at least 8 characters, including a number.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.muted)
+                        legalLine
+                        if let error {
+                            Text(error)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.pass)
+                        }
+                        PrimaryButton(title: "Create account", enabled: !busy) {
+                            Task { await submit() }
+                        }
                     }
-                    PrimaryButton(title: "Create account", enabled: !busy) {
-                        Task { await submit() }
-                    }
+                } else {
+                    RegistrationOptions(
+                        onEmail: { method = .email },
+                        onPhone: { method = .phone },
+                        onProvider: { notice = "This isn’t connected yet." }
+                    )
                 }
-                LoginViewSocial { notice = "This isn’t connected yet." }
                 Button {
                     dismiss()
                 } label: {
@@ -268,9 +324,18 @@ struct SignupView: View {
             error = "Enter your first and last name."
             return
         }
-        guard !id.isEmpty else {
-            error = "Enter an email or mobile number."
-            return
+        guard let method else { return }
+        if method == .email {
+            guard id.contains("@"), id.contains("."), id.split(separator: "@").count == 2 else {
+                error = "Enter a valid email."
+                return
+            }
+        } else {
+            let digits = id.filter(\.isNumber)
+            guard (10...15).contains(digits.count) else {
+                error = "Enter a valid mobile number."
+                return
+            }
         }
         guard password.count >= 8, password.contains(where: \.isNumber) else {
             error = "Use at least 8 characters, including a number."

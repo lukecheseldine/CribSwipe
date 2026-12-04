@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import config
+from app.accounts.providers import ProviderIdentity
 from app.main import app
 
 
@@ -92,3 +93,27 @@ def test_saves_profile_filters_and_shortlist(client):
     again = client.post("/api/auth/login", json={"identifier": "ada@example.com", "password": "password1"})
     assert again.json()["default_filters"]["min_sqft"] == 700
     assert again.json()["name"] == "Ada Byron"
+
+
+def test_provider_sign_in_creates_then_reuses_the_account(client, monkeypatch):
+    monkeypatch.setattr(config, "GOOGLE_CLIENT_ID", "google-client")
+    monkeypatch.setattr(
+        "app.accounts.routes.verify",
+        lambda provider, token, client_id: ProviderIdentity("google-ada", "ada@example.com", "Ada Lovelace"),
+    )
+
+    created = client.post("/api/auth/provider", json={"provider": "google", "id_token": "token"})
+    assert created.status_code == 200
+    assert created.json()["email"] == "ada@example.com"
+    assert created.json()["name"] == "Ada Lovelace"
+
+    client.post("/api/auth/logout")
+    again = client.post("/api/auth/provider", json={"provider": "google", "id_token": "token"})
+    assert again.status_code == 200
+    assert again.json()["id"] == created.json()["id"]
+
+
+def test_provider_sign_in_is_unavailable_until_configured(client):
+    response = client.post("/api/auth/provider", json={"provider": "apple", "id_token": "token"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "This isn’t connected yet."
