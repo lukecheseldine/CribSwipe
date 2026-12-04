@@ -9,7 +9,7 @@ type AppHeaderProps = {
 
 export function AppHeader({ user }: AppHeaderProps) {
   return (
-    <header className="flex h-22 items-center justify-between border-b border-line bg-white px-16">
+    <header className="flex h-16 items-center justify-between gap-2 border-b border-line bg-white px-4 sm:h-22 sm:gap-4 sm:px-8 lg:px-16">
       <BrandLogo />
       <PrimaryNav />
       <AccountMenu user={user} />

@@ -50,7 +50,7 @@ export function ShortlistCard({ listing, onRemove }: ShortlistCardProps) {
           <ListingFacts listing={listing} />
         </div>
 
-        <div className="flex items-center justify-between border-t border-line pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <ButtonLink
             to={listingPath(listing.id)}
             state={{ from: 'shortlist' } satisfies ListingLinkState}

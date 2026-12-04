@@ -107,14 +107,14 @@ export function ProfileForm({ profile, onSave }: ProfileFormProps) {
         <h3 className="border-t border-line pt-6 text-base font-semibold">
           Personal & contact information
         </h3>
-        <div className="grid grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field
             id="profile-name"
             label="Full name"
             autoComplete="name"
             value={name}
             onChange={setName}
-            className="col-span-2"
+            className="sm:col-span-2"
           />
           <Field
             id="profile-email"

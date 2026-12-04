@@ -10,9 +10,9 @@ type AuthSplitProps = {
 export function AuthSplit({ photo, children }: AuthSplitProps) {
   return (
     <AuthFrame>
-      <main className="grid flex-1 grid-cols-2 items-stretch gap-16 px-12 pb-12">
+      <main className="grid flex-1 grid-cols-1 items-stretch gap-8 px-4 pb-8 md:grid-cols-2 md:gap-16 md:px-12 md:pb-12">
         <LoginPhoto src={photo} />
-        <div className="flex items-center">{children}</div>
+        <div className="flex min-w-0 items-center">{children}</div>
       </main>
     </AuthFrame>
   )

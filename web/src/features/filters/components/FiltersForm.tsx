@@ -40,8 +40,8 @@ export function FiltersForm({
         onSubmit()
       }}
     >
-      <Card className="flex flex-col gap-7 p-8">
-        <div className="grid grid-cols-2 gap-x-12">
+      <Card className="flex flex-col gap-7 p-5 sm:p-8">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-12">
           <div className="flex flex-col gap-7">
             <LocationField
               options={options.cities}

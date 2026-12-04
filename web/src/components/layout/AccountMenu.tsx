@@ -50,7 +50,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
         className="flex cursor-pointer items-center gap-2.5 text-label"
       >
         <Avatar name={user?.name} src={user?.photo} />
-        {user?.name}
+        {user?.name && <span className="hidden max-w-32 truncate sm:inline">{user.name}</span>}
         <Icon name="chevronDown" size={16} className={cn(open && 'rotate-180')} />
       </button>
       {open && (

@@ -9,9 +9,9 @@ type AuthFrameProps = {
 export function AuthFrame({ children }: AuthFrameProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
-      <header className="flex items-center justify-between px-12 py-7">
+      <header className="flex items-center justify-between gap-4 px-4 py-5 sm:px-8 md:px-12 md:py-7">
         <BrandLogo />
-        <p className="text-label text-muted">Your next chapter starts here.</p>
+        <p className="hidden text-label text-muted sm:block">Your next chapter starts here.</p>
       </header>
       {children}
     </div>

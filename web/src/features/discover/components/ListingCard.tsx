@@ -31,15 +31,15 @@ export function ListingCard({ listing, onDecision }: ListingCardProps) {
         aria-label={listing.title}
         style={style}
         {...handlers}
-        className="flex h-full touch-pan-y overflow-hidden select-none"
+        className="flex h-auto touch-pan-y flex-col overflow-hidden select-none md:h-full md:flex-row"
       >
         <ListingPhoto
           listing={listing}
           carousel={viewer.carousel}
           onOpenFullscreen={() => viewer.open()}
-          className="flex-1"
+          className="h-80 shrink-0 md:h-auto md:flex-1"
         />
-        <div className="flex w-117 shrink-0 flex-col justify-between gap-4 p-9">
+        <div className="flex w-full min-w-0 shrink-0 flex-col justify-between gap-4 p-5 md:w-117 md:p-9">
           <ListingDetails listing={listing} />
           <DecisionControls onPass={pass} onLike={like} />
         </div>

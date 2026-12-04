@@ -13,9 +13,9 @@ function getSubtitle(count: number) {
 
 export function ShortlistHeader({ count }: ShortlistHeaderProps) {
   return (
-    <header className="flex items-center justify-between gap-6">
+    <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="flex flex-col gap-3">
-        <h1 className="text-4xl leading-heading">Your shortlist.</h1>
+        <h1 className="text-3xl leading-heading sm:text-4xl">Your shortlist.</h1>
         <p className="text-label text-muted">{getSubtitle(count)}</p>
       </div>
       <ButtonLink to={paths.discover} icon="layers">

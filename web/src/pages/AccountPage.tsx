@@ -31,7 +31,7 @@ export function AccountPage() {
         <h1 className="text-4xl leading-heading">Make it yours.</h1>
         <p className="text-label text-muted">Settings</p>
       </header>
-      <div className="grid grid-cols-[18rem_1fr] items-start gap-8">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <AccountSidebar profile={profile} onSignOut={signOutSession} />
         <Outlet />
       </div>

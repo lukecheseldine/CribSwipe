@@ -41,7 +41,11 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-5"
+    >
       <div className="mb-2 flex flex-col gap-2">
         <h1 className="text-4xl leading-heading">Welcome home.</h1>
         <p className="text-sm text-muted">Your next chapter is just a swipe away.</p>

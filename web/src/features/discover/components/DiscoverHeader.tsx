@@ -15,7 +15,7 @@ export function DiscoverHeader({
   activeFilterCount = 0,
 }: DiscoverHeaderProps) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-2">
         <Link
           to={filtersHref}
@@ -26,7 +26,7 @@ export function DiscoverHeader({
           {location}
           <Icon name="chevronDown" size={14} className="text-ink" />
         </Link>
-        <h1 className="text-4xl leading-heading">Find your place.</h1>
+        <h1 className="text-3xl leading-heading sm:text-4xl">Find your place.</h1>
       </div>
       <ButtonLink to={filtersHref} icon="slidersHorizontal">
         {activeFilterCount > 0 ? `Filters · ${activeFilterCount}` : 'Filters'}

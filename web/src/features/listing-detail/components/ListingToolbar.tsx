@@ -17,12 +17,12 @@ export function ListingToolbar({
   shareCopied,
 }: ListingToolbarProps) {
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
+    <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6">
       <ButtonLink to={back.to} icon="arrowLeft" className="justify-self-start">
         {back.label}
       </ButtonLink>
-      <p className="text-label">Your next chapter</p>
-      <div className="flex gap-3 justify-self-end">
+      <p className="text-label sm:text-center">Your next chapter</p>
+      <div className="flex gap-3 sm:justify-self-end">
         <Button icon="share" onClick={onShare}>
           {shareCopied ? 'Link copied' : 'Share'}
         </Button>
