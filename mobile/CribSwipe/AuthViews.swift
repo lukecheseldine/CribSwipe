@@ -65,7 +65,7 @@ struct LoginView: View {
         }
         .background(Theme.paper)
         .toolbar(.hidden, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(.visible, for: .tabBar)
         .navigationDestination(isPresented: $showSignup) {
             SignupView()
         }

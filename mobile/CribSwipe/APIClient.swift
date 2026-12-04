@@ -11,7 +11,7 @@ enum APIError: LocalizedError {
 }
 
 struct APIClient {
-    static let baseURL = URL(string: "http://127.0.0.1:8000")!
+    static let baseURL = URL(string: "http://localhost:8000")!
 
     private let session: URLSession
     private let decoder: JSONDecoder

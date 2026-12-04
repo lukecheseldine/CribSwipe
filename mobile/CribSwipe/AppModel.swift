@@ -59,28 +59,33 @@ final class AppModel {
         isLoading = true
         defer { isLoading = false }
         do {
-            guard var current = try await api.account() else {
-                account = nil
-                try await reloadListings()
-                return
-            }
-            if !guestShortlist.isEmpty {
-                for item in guestShortlist {
-                    if let updated = try? await api.addShortlist(item.listing) {
-                        current = updated
+            if var current = try await api.account() {
+                if !guestShortlist.isEmpty {
+                    for item in guestShortlist {
+                        if let updated = try? await api.addShortlist(item.listing) {
+                            current = updated
+                        }
+                    }
+                    guestShortlist = []
+                    Self.saveGuest([], key: guestKey)
+                    if let refreshed = try? await api.account() {
+                        current = refreshed
                     }
                 }
-                guestShortlist = []
-                Self.saveGuest([], key: guestKey)
-                if let refreshed = try? await api.account() {
-                    current = refreshed
+                account = current
+                if !skippedDefaults, current.defaultFilters.affectsResults || current.defaultFilters.petFriendly || current.defaultFilters.moveInDate != nil || !current.defaultFilters.amenities.isEmpty {
+                    filters = current.defaultFilters
                 }
+            } else {
+                account = nil
             }
-            account = current
-            if !skippedDefaults, current.defaultFilters.affectsResults || current.defaultFilters.petFriendly || current.defaultFilters.moveInDate != nil || !current.defaultFilters.amenities.isEmpty {
-                filters = current.defaultFilters
-            }
+        } catch {
+            account = nil
+            notice = error.localizedDescription
+        }
+        do {
             try await reloadListings()
+            if !listings.isEmpty { notice = nil }
         } catch {
             notice = error.localizedDescription
         }

@@ -106,6 +106,14 @@ struct ListingDetailView: View {
         ZStack(alignment: .bottomTrailing) {
             ListingPhoto(url: listing.photoURLs.first, cornerRadius: Theme.cardRadius)
                 .frame(height: 312)
+                .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+                .onTapGesture {
+                    guard !listing.photos.isEmpty else { return }
+                    showViewer = true
+                }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel("Photos")
+                .accessibilityHint("Opens the full-screen photo viewer")
             Button {
                 showViewer = true
             } label: {

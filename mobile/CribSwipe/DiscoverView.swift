@@ -93,10 +93,29 @@ struct DiscoverView: View {
                 card(current)
                     .offset(drag)
                     .rotationEffect(.degrees(Double(drag.width / 18)))
+                    .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
                     .gesture(dragGesture(for: current))
             }
             .frame(maxWidth: .infinity)
             .frame(height: 466)
+        } else if model.listings.isEmpty {
+            VStack(spacing: 12) {
+                Text(model.notice ?? "No listings loaded.")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.center)
+                Text("Start the listings API, then try again.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                Button("Try again") {
+                    Task { await model.restore() }
+                }
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.brand)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 360)
         } else {
             VStack(spacing: 12) {
                 Text("That’s the end of this search.")
@@ -251,15 +270,19 @@ struct DiscoverView: View {
     }
 
     private func dragGesture(for listing: Listing) -> some Gesture {
-        DragGesture()
+        DragGesture(minimumDistance: 0)
             .onChanged { drag = $0.translation }
             .onEnded { value in
+                let distance = hypot(value.translation.width, value.translation.height)
                 if value.translation.width > 90 {
                     drag = .zero
                     Task { await model.like(listing) }
                 } else if value.translation.width < -90 {
                     drag = .zero
                     withAnimation { model.pass(listing) }
+                } else if distance < 20, !listing.photos.isEmpty {
+                    drag = .zero
+                    viewer = listing
                 } else {
                     withAnimation { drag = .zero }
                 }
