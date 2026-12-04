@@ -23,7 +23,7 @@ export function ShortlistPage() {
       ) : (
         <section aria-label="Saved places" className="flex flex-col gap-6">
           <ShortlistToolbar count={saved.length} order={order} onOrderChange={setOrder} />
-          <ul className="grid grid-cols-2 gap-8">
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
             {sortSavedListings(saved, order).map(({ listing }) => (
               <li key={listing.id}>
                 <ShortlistCard listing={listing} onRemove={() => remove(listing.id)} />

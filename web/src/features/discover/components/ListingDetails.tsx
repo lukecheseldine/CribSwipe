@@ -14,7 +14,7 @@ export function ListingDetails({ listing }: ListingDetailsProps) {
   const locality = getLocality(listing)
 
   return (
-    <div className="flex flex-col items-start gap-5">
+    <div className="flex w-full min-w-0 flex-col items-start gap-5">
       {listing.propertyType && <Badge>{listing.propertyType}</Badge>}
 
       <div className="flex w-full flex-col gap-2.5">
@@ -37,7 +37,9 @@ export function ListingDetails({ listing }: ListingDetailsProps) {
       <ListingFacts listing={listing} />
 
       {listing.description && (
-        <p className="line-clamp-2 text-sm leading-normal text-muted">{listing.description}</p>
+        <p className="line-clamp-2 max-w-full text-sm leading-normal wrap-break-word text-muted">
+          {listing.description}
+        </p>
       )}
 
       <ButtonLink

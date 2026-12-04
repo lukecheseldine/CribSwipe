@@ -36,7 +36,11 @@ export function ListingPhoto({
       )}
       <CarouselArrows carousel={carousel} itemLabel="photo" />
       {listing.photos.length > 0 && (
-        <Button icon="maximize" onClick={onOpenFullscreen} className="absolute right-6 bottom-6">
+        <Button
+          icon="maximize"
+          onClick={onOpenFullscreen}
+          className="absolute right-3 bottom-3 sm:right-6 sm:bottom-6"
+        >
           Full-screen · {pluralize(listing.photos.length, 'photo')}
         </Button>
       )}

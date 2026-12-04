@@ -47,7 +47,11 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-5"
+    >
       <div className="mb-1 flex flex-col gap-4">
         <span className="flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand">
           <Icon name="house" />

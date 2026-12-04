@@ -10,7 +10,7 @@ export function DiscoverLayout({ header, deck, footer }: DiscoverLayoutProps) {
   return (
     <div className="flex flex-col gap-7">
       {header}
-      <div className="h-156.5">{deck}</div>
+      <div className="md:h-156.5">{deck}</div>
       {footer}
     </div>
   )

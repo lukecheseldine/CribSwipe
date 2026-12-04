@@ -7,7 +7,7 @@ type DiscoverFooterProps = {
 
 export function DiscoverFooter({ canUndo, onUndo }: DiscoverFooterProps) {
   return (
-    <div className="flex items-center justify-between text-xs text-muted">
+    <div className="flex flex-col gap-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2.5">
         <IconButton icon="undo" label="Undo last pass" disabled={!canUndo} onClick={onUndo} />
         <span aria-hidden>Undo last pass</span>

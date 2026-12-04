@@ -26,9 +26,12 @@ export function ListingGallery({ listing, onOpenPhoto }: ListingGalleryProps) {
 
   return (
     <div
-      className={cn('grid h-103 grid-rows-2 gap-4', thumbnails.length > 0 && 'grid-cols-[2fr_1fr]')}
+      className={cn(
+        'grid h-72 min-w-0 gap-3 sm:h-103 sm:grid-rows-2 sm:gap-4',
+        thumbnails.length > 0 && 'sm:grid-cols-[2fr_1fr]'
+      )}
     >
-      <div className="relative row-span-2 overflow-hidden rounded-3xl bg-canvas">
+      <div className="relative h-full overflow-hidden rounded-3xl bg-canvas sm:row-span-2">
         <GalleryPhoto
           src={cover}
           label={`Open photo 1 of ${title}`}
@@ -46,7 +49,7 @@ export function ListingGallery({ listing, onOpenPhoto }: ListingGalleryProps) {
         <div
           key={src}
           className={cn(
-            'relative overflow-hidden rounded-3xl bg-canvas',
+            'relative hidden overflow-hidden rounded-3xl bg-canvas sm:block',
             thumbnails.length === 1 && 'row-span-2'
           )}
         >

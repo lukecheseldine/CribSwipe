@@ -11,7 +11,7 @@ type AuthNoticeProps = {
 export function AuthNotice({ title, children }: AuthNoticeProps) {
   return (
     <AuthFrame>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-8 pb-16">
+      <main className="mx-auto flex w-full max-w-md min-w-0 flex-1 flex-col justify-center gap-6 px-4 pb-16 sm:px-8">
         <div className="flex flex-col gap-3">
           <h1 className="text-4xl leading-heading">{title}</h1>
           <p className="text-sm leading-relaxed text-muted">{children}</p>

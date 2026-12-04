@@ -39,8 +39,8 @@ export function ListingPage() {
         shareCopied={copied}
       />
       <ListingGallery listing={listing} onOpenPhoto={viewer.open} />
-      <div className="grid grid-cols-[1fr_27rem] items-start gap-16">
-        <div className="flex flex-col gap-8">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16">
+        <div className="flex min-w-0 flex-col gap-8">
           <ListingOverview listing={listing} />
           <ListingDescription description={listing.description} />
         </div>

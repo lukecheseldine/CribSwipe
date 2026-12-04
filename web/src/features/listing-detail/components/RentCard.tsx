@@ -14,7 +14,7 @@ export function RentCard({ listing, onOpenPhotos }: RentCardProps) {
   const photoCount = listing.photos.length
 
   return (
-    <Card as="section" aria-label="Rent" className="sticky top-6 flex flex-col gap-5 p-7">
+    <Card as="section" aria-label="Rent" className="flex flex-col gap-5 p-7 lg:sticky lg:top-6">
       <div className="flex flex-col gap-3">
         <p className="text-xs font-medium tracking-wider text-muted uppercase">Monthly rent</p>
         {listing.priceCad === null ? (

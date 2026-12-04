@@ -32,7 +32,7 @@ export function PrimaryNav() {
           end={end}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-2 rounded-full px-4.5 py-3 text-sm transition-colors',
+              'flex items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors sm:px-4.5 sm:py-3',
               isActive || alsoActiveOn.includes(pathname)
                 ? 'bg-brand-soft font-semibold text-brand'
                 : 'bg-white text-muted hover:bg-canvas'
@@ -40,7 +40,7 @@ export function PrimaryNav() {
           }
         >
           <Icon name={icon} />
-          {label}
+          <span className="max-md:sr-only">{label}</span>
         </NavLink>
       ))}
     </nav>

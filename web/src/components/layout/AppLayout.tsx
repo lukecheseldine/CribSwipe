@@ -8,7 +8,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <AppHeader user={user} />
-      <main className="px-16 py-9">
+      <main className="px-4 py-6 sm:px-8 sm:py-9 lg:px-16">
         <Outlet />
       </main>
     </div>
